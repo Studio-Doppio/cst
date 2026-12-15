@@ -1,0 +1,1163 @@
+/* CS Trevigliese 1907 - proposta di nuovo sito.
+   Palette: azzurro chiaro (#95E0FC) come sfondo, azzurro scuro (#0085B6) per testi ed elementi,
+   più bianco e un nero tendente al grigio. Font: Helvetica Neue, medium, spaziatura -7%. */
+/* TRV: font variabile del club (peso 100-900, larghezza 50-150, inclinazione -24/+24), al posto del serif dal 01-12-2026 */
+@font-face { font-family: "TRV"; font-style: normal; font-weight: 100 900; font-stretch: 50% 150%; font-display: swap; src: url("fonts/trv-vf.woff2") format("woff2"); }
+:root {
+  /* Colori principali */
+  --cielo: #95E0FC;   /* azzurro chiaro: sfondo */
+  --blu: #0085B6;     /* azzurro scuro: testi ed elementi sopra lo sfondo */
+  --bianco: #FFFFFF;
+  --nero: #1F2124;    /* nero leggermente grigio */
+
+  /* Ruoli (usati in tutto il foglio di stile) */
+  --bg: var(--bianco); /* sfondo del sito bianco: l'azzurro solo nelle sezioni indicate */
+  --ink: var(--blu);
+  --muted: var(--nero);
+  --line: rgba(0, 133, 182, .25);
+  --white: var(--bianco);
+  --navy: var(--blu);
+  --navy-2: var(--blu);
+  --azzurro: var(--blu);
+  --azzurro-chiaro: var(--cielo);
+
+  --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --display: var(--font);
+  --body: var(--font);
+  --tracking: -0.07em;
+  /* SCALA TIPOGRAFICA (vedi GUIDA-TESTI.md): ogni testo del sito usa una di queste misure */
+  --t-hero: clamp(30px, 5.3vw, 80px);       /* titolo in apertura delle pagine interne */
+  --t-articolo: clamp(28.8px, 4.8vw, 64px); /* titolo di una notizia */
+  --t-1: 48px;   /* titoli grandi di sezione (come Next match) e numeri in evidenza */
+  --t-2: 32px;   /* titoli di blocco, nomi squadre, anni */
+  --t-3: 24px;   /* intestazioni piccole: sezioni, ruoli, gruppi */
+  --t-l: 20px;   /* testo di lettura grande */
+  --t-m: 17.6px; /* testo normale */
+  --t-s: 15px;   /* link, date, note */
+  --t-xs: 13px;  /* etichette */
+  --beaufort: "TRV", "Arial Black", Arial, sans-serif; /* nome tenuto per non toccare tutte le regole: ora e' il font TRV */
+  /* Assi del font TRV. REGOLA: la larghezza ("wdth") sta sempre tra 110 e 120. Cambiare qui per tutti i titoli insieme. slnt negativo = inclinato verso destra */
+  --trv-titolone: "wght" 900, "wdth" 116, "slnt" 0;
+  --trv-titolo: "wght" 700, "wdth" 116, "slnt" 0; /* larghezza sempre tra 110 e 120 */
+  --trv-intro: "wght" 900, "wdth" 116, "slnt" -12; /* hero della home: animazione d'ingresso e scritta che scorre */
+  --beaufort-tracking: -0.015em; /* TRV e' largo e pieno: spaziatura molto meno stretta del vecchio serif */
+  --hero-type: clamp(2.75rem, 14vw, 270px); /* scritta dell'hero: Beaufort Medium Italic 250px a 1512, come "DAL 1907" nel Figma */
+  --blu-notte: #004266;  /* blu scuro del Figma: Next Match, scritta Dal 1907, footer */
+  --header-h: 88px;    /* altezza dell'header (Figma TREV-HEADER) */
+  --glass: rgba(149, 224, 252, .82); /* azzurro chiaro trasparente, header dopo lo scorrimento */
+  --radius: 14px;
+  /* Griglia del sito: 12 colonne da 112px con 4px tra l'una e l'altra, centrate (1388px).
+     Sotto i 1512px la griglia occupa il 91,8% della pagina, come nel Figma (margini 62px a 1512, 31px a 768, 15px a 375).
+     --gutter è il margine esterno: tutto ciò che sta nella griglia parte dalla prima colonna e finisce sull'ultima. */
+  --grid-w: min(1388px, 91.8vw);
+  --col-gap: 4px;
+  --col: calc((var(--grid-w) - 11 * var(--col-gap)) / 12);
+  --gutter: calc((100vw - var(--grid-w)) / 2);
+  --space: 112px;      /* distanza tra una sezione e l'altra */
+  --space-half: 56px;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+/* overscroll-behavior: arrivati in fondo (o in cima) la pagina si ferma, senza l'effetto elastico che faceva rimbalzare il footer */
+@media (max-width: 768px) { :root { --t-1: 32px; --t-2: 24px; --t-3: 20px; --t-l: 17.6px; --t-m: 16px; --t-s: 14px; --t-xs: 12.5px; } }
+html { scroll-behavior: smooth; overscroll-behavior-y: none; }
+body { overscroll-behavior-y: none; }
+body { font-family: var(--font); font-weight: 500; letter-spacing: var(--tracking); color: var(--ink); background: var(--bg); font-size: var(--t-m); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+/* Spaziatura -7% su ogni testo, calcolata sulla sua dimensione: se fosse solo sul body verrebbe ereditata
+   come valore fisso (-1,23px, il 7% di 17,6px) e titoli e testi grandi risulterebbero più larghi.
+   I testi con una spaziatura propria (Beaufort, voci di menu, etichette) la passano ai loro figli. */
+body * { letter-spacing: var(--tracking); }
+.marquee__item *, .nm-info *, .header-tickets *, .nav a *, .footer__label * { letter-spacing: inherit; }
+img { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+/* Griglia a tutta larghezza con 48px di margine laterale (come US Grosseto a 1440px) */
+.wrap { max-width: none; margin: 0; padding: 0 var(--gutter); }
+[id] { scroll-margin-top: calc(var(--header-h) + 16px); }
+h1, h2, h3, .display { font-family: var(--display); font-weight: 500; line-height: 0.95; }
+/* Scala tipografica: titoli 40px, titoli di sezione 24px, testo 17,6px */
+h2 { font-size: var(--t-2); line-height: 1; margin-bottom: 24px; text-transform: uppercase; }
+h3 { font-size: var(--t-3); line-height: 1.05; }
+p + p { margin-top: 1em; }
+.lead { font-size: var(--t-m); color: var(--muted); max-width: 602px; }
+section { padding: var(--space-half) 0; }
+/* Intestazione di sezione: titolo a sinistra, link alla pagina interna a destra, 16px sopra il contenuto */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+.section-head h2 { margin: 0; font-size: var(--t-3); line-height: 2.2; }
+.link-more { color: var(--blu); font-size: var(--t-s); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; }
+.link-more:hover { text-decoration-thickness: 2px; }
+
+/* Pulsanti verso le pagine interne: link testuale maiuscolo sottolineato (come "Scopri di più" del Grosseto) */
+a.btn, .match-link { display: inline-block; font-size: var(--t-m); text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; white-space: nowrap; background: none !important; border: 0; padding: 0; color: inherit; }
+a.btn:hover, .match-link:hover { text-decoration-thickness: 2px; }
+/* I pulsanti dei moduli restano pulsanti pieni */
+button.btn { display: inline-flex; align-items: center; gap: 10px; padding: 9px 22px; border-radius: 0; border: 0; cursor: pointer; font-size: var(--t-m); white-space: nowrap; transition: transform .16s var(--ease-out), background-color .2s; }
+button.btn:active { transform: scale(.97); }
+button.btn-primary, button.btn-dark { background: var(--blu); color: var(--bianco); }
+button.btn-primary:hover, button.btn-dark:hover { background: var(--nero); }
+
+/* Header (come Club Brugge): fisso in alto, trasparente sopra l'hero con riga sottile,
+   azzurro chiaro sfocato appena si scorre. Voci a sinistra, logo al centro, social e Biglietti a destra */
+/* Header (Figma TREV-HEADER, 1512px): alto 88px, social a sinistra, voci in Bastardo Grotesk Semibold 20px
+   divise tre e tre attorno allo stemma (74 × 96, sporge sotto la fascia), Biglietti a destra in un riquadro 101 × 29.
+   In cima alla pagina è trasparente sopra la foto con testi bianchi; appena si scorre diventa azzurro #3BBAFF
+   con testi #00445D (site.js aggiunge .is-scrolled). Sopra la slide azzurra dello stemma i testi diventano blu (.on-light). */
+.header { position: fixed; z-index: 50; top: 0; left: 0; right: 0; color: var(--bianco); background: transparent; border-bottom: 1px solid rgba(255, 255, 255, .28); transition: background-color .3s ease, color .3s ease, border-color .3s ease; }
+.header.on-light:not(.is-scrolled) { color: #00445D; border-color: rgba(0, 68, 93, .25); }
+.header.is-scrolled { color: #00445D; background: #3BBAFF; border-color: transparent; }
+.header__bar { display: grid; grid-template-columns: 1fr auto auto auto 1fr; grid-template-areas: "social navl brand navr tickets"; align-items: center; grid-template-rows: var(--header-h); column-gap: 24px; height: var(--header-h); padding: 0 var(--gutter); }
+.header__social { grid-area: social; justify-self: start; display: flex; align-items: center; gap: 10px; }
+.header__nav { display: contents; }
+.nav { display: flex; align-items: center; gap: clamp(24px, 2.58vw, 39px); list-style: none; }
+.nav--left { grid-area: navl; }
+.nav--right { grid-area: navr; }
+.nav a { display: block; padding: 14px 0; text-box: trim-both cap alphabetic; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: clamp(13px, 1.058vw, 16px); line-height: 1; letter-spacing: -0.05em; text-transform: uppercase; white-space: nowrap; text-underline-offset: 6px; text-decoration-thickness: 2px; }
+.nav a:hover, .nav a[aria-current] { text-decoration: underline; }
+.brand { grid-area: brand; display: block; align-self: start; margin: 10px clamp(0px, calc((100vw - 1100px) * .325), 134px) 0; } /* 158px tra voci e stemma a 1512, come nel Figma */
+.brand img { width: auto; max-width: none; height: 96px; object-fit: contain; }
+.social { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; transition: opacity .2s ease; }
+.header__social .social { width: 23px; height: 44px; } /* icona a filo della griglia, area di tocco alta 44px */
+.social svg { width: 23px; height: 22px; }
+@media (hover: hover) and (pointer: fine) { .social:hover { opacity: .75; } }
+.header-tickets { grid-area: tickets; justify-self: end; display: inline-flex; align-items: center; justify-content: center; height: 26px; min-width: 86px; padding: 0 8px; border: 1px solid currentColor; border-radius: 6px; color: inherit; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: clamp(13px, 1.058vw, 16px); line-height: 1; letter-spacing: -0.05em; text-transform: uppercase; white-space: nowrap; text-box: trim-both cap alphabetic; transition: background-color .2s ease, color .2s ease, border-color .2s ease, transform .16s var(--ease-out); }
+.header.is-scrolled .header-tickets { color: #004266; border-color: #004266; }
+.header-tickets:hover, .header.is-scrolled .header-tickets:hover { background: #004266; border-color: #004266; color: #3BBAFF; }
+.header-tickets:active { transform: scale(.97); }
+
+/* Hero: slideshow a 4 secondi per immagine */
+.slideshow { position: relative; height: 100svh; min-height: 480px; overflow: hidden; background: var(--cielo); padding: 0; }
+.slide { position: absolute; inset: 0; opacity: 0; transition: opacity .9s ease; }
+.slide.is-active { opacity: 1; }
+.slide--photo > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.slide--photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(31,33,36,.5) 0%, rgba(31,33,36,.25) 45%, rgba(31,33,36,.5) 100%); }
+/* Scritta gigante che scorre al centro (come Club Brugge): "Noi siamo" solo contornato, "Treviglio" pieno */
+.marquee { position: absolute; z-index: 1; left: 0; right: 0; top: 50%; transform: translateY(-50%); overflow: hidden; color: var(--bianco); pointer-events: none; }
+.marquee__track { display: flex; width: max-content; animation: marquee var(--marquee-duration, 40s) linear infinite; }
+.marquee__group { display: flex; flex-shrink: 0; }
+.marquee__item { padding-right: .45em; font-family: var(--beaufort); font-weight: 500; font-style: italic; font-size: var(--hero-type); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; white-space: nowrap; }
+.marquee__outline { color: inherit; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.slide--logo { display: grid; place-items: center; background: var(--cielo); }
+.slide--logo img { width: min(44vh, 60vw, 360px); height: auto; }
+.slide-controls { position: absolute; z-index: 2; right: 24px; bottom: 32px; display: flex; align-items: center; gap: 10px; color: var(--bianco); transition: color .6s; }
+.slideshow[data-current="1"] .slide-controls { color: var(--blu); }
+.slide-dot { position: relative; width: 44px; height: 24px; background: none; border: 0; cursor: pointer; }
+.slide-dot::before, .slide-dot::after { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 3px; border-radius: 2px; background: currentColor; }
+.slide-dot::before { opacity: .35; }
+.slide-dot::after { transform: scaleX(0); transform-origin: left; }
+.slide-dot.is-active::after { animation: slide-progress 4s linear forwards; }
+.slideshow.is-paused .slide-dot.is-active::after { animation-play-state: paused; }
+@keyframes slide-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.slide-pause { width: 32px; height: 32px; border-radius: 0; border: 2px solid currentColor; background: none; cursor: pointer; display: grid; place-items: center; }
+.slide-pause::before { content: ""; width: 10px; height: 12px; border-left: 3px solid currentColor; border-right: 3px solid currentColor; }
+.slideshow.is-paused .slide-pause::before { width: 0; height: 0; border: 0; border-left: 11px solid currentColor; border-top: 7px solid transparent; border-bottom: 7px solid transparent; margin-left: 3px; }
+
+/* Prossima partita: copia della sezione "Next Match" del file Figma (pagina TREV, 1512 x 413px).
+   Font: Beaufort Pro Medium (Adobe Fonts, kit xtz8zkf caricato in ogni pagina) e Bastardo Grotesk Regular.
+   Il font dei titoli ora è TRV (vedi @font-face in cima). */
+@font-face { font-family: "NM Bastardo"; font-weight: 400; src: local("Bastardo Grotesk Regular"), local("BastardoGrotesk-Regular"); }
+.next-match { --nm-side: var(--gutter); padding: 40px var(--nm-side) 30px; background: #3BBAFF; color: #00445D; text-align: center; }
+.next-match h2 { margin: 0; font-family: var(--beaufort); font-weight: 500; font-size: var(--t-1); line-height: 1.05; letter-spacing: var(--beaufort-tracking); color: #0076B6; text-transform: none; }
+.nm-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 24px; margin-top: 43px; }
+.nm-team { font-family: var(--beaufort); font-weight: 500; font-size: var(--t-2); line-height: 1; letter-spacing: var(--beaufort-tracking); text-wrap: balance; }
+.nm-team--home { text-align: left; }
+.nm-team--away { text-align: right; }
+.nm-crests { display: flex; align-items: center; gap: 43px; }
+.nm-crest { display: grid; place-items: center; width: 105px; height: 151px; }
+.nm-crest img { width: 100%; height: 100%; object-fit: contain; }
+.nm-crest--other { width: 98px; height: 98px; margin: 24px 0; border: 3px solid currentColor; border-radius: 50%; font-family: var(--beaufort); font-size: 32px; }
+.nm-info { margin-top: 63px; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 400; font-size: var(--t-m); line-height: 23px; letter-spacing: -0.05em; color: #0076B6; }
+
+/* Notizie: card con foto, sfumatura scura e titolo in bianco (spazio tra le card: 5px) */
+.news-card { position: relative; display: block; overflow: hidden; aspect-ratio: 473 / 360; background: var(--nero); color: var(--bianco); }
+.news-card img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.news-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(31,33,36,0) 15%, rgba(31,33,36,.95) 100%); }
+.news-card__text { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; padding: 20px; }
+.news-card h3, .news-card h2 { font-size: var(--t-2); line-height: 1; max-width: 20ch; }
+.news-card time, .news-lead time { display: block; margin-top: 10px; font-size: var(--t-s); }
+.news-card:focus-visible { outline-offset: -4px; outline-color: var(--bianco); }
+
+/* Home: blocco fisso di 3 approfondimenti a tutta larghezza. .strip-arrow serve ai prossimi incontri */
+.news-strip { padding: var(--space-half) 0; }
+.news-strip__head { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 16px; }
+.news-strip__head h2 { margin: 0; font-size: var(--t-3); line-height: 2.2; }
+.news-strip__tools { display: flex; align-items: center; gap: 10px; }
+.news-strip__tools .link-more { margin-right: 14px; }
+.strip-arrow { width: 36px; height: 36px; border-radius: 0; border: 2px solid var(--blu); background: none; cursor: pointer; display: grid; place-items: center; color: var(--blu); transition: background-color .2s, color .2s; }
+.strip-arrow::before { content: ""; width: 10px; height: 10px; border-left: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateX(2px) rotate(45deg); }
+.strip-arrow--next::before { transform: translateX(-2px) rotate(-135deg); }
+.strip-arrow:hover { background: var(--blu); color: var(--bianco); }
+
+/* Home: prossimi incontri (come Palermo FC). Box grande per la prossima partita, piccoli per le successive */
+.fixtures-strip { padding: var(--space-half) 0; }
+.fx-track { display: flex; gap: var(--col-gap); overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.fx-track::-webkit-scrollbar { display: none; }
+.fx-track:focus-visible { outline-offset: -3px; }
+.fx-card { position: relative; flex: 0 0 290px; height: 500px; display: flex; flex-direction: column; padding: 30px 15px; background: var(--cielo); color: var(--blu); scroll-snap-align: start; overflow: hidden; }
+.fx-card > * { position: relative; z-index: 1; }
+.fx-card__top { display: flex; justify-content: space-between; gap: 12px; font-size: var(--t-s); line-height: 1.5; text-transform: uppercase; }
+.fx-card__date { margin-top: 100px; font-size: var(--t-m); line-height: 1.5; }
+/* Vettoriale a scudi delle schede giocatore anche in home: piccolo e riconoscibile nei riquadri senza foto,
+   grande e appena accennato dietro tutta la sezione dello stadio */
+.fx-card:not(.fx-card--next)::before, .campaign::before { content: ""; position: absolute; z-index: 0; inset: 0; background: #0076B6; -webkit-mask: url(img/rosa/sfondo-scudo.svg) no-repeat; mask: url(img/rosa/sfondo-scudo.svg) no-repeat; pointer-events: none; }
+/* nei riquadri la stessa maschera e' ripetuta spostata di mezzo pixel: ingrossa le linee, che a questa misura sparirebbero */
+.fx-card:not(.fx-card--next)::before { opacity: .25; -webkit-mask: url(img/rosa/sfondo-scudo.svg) calc(50% - .5px) 50% / 108% auto no-repeat, url(img/rosa/sfondo-scudo.svg) calc(50% + .5px) 50% / 108% auto no-repeat, url(img/rosa/sfondo-scudo.svg) 50% calc(50% - .5px) / 108% auto no-repeat, url(img/rosa/sfondo-scudo.svg) 50% calc(50% + .5px) / 108% auto no-repeat, url(img/rosa/sfondo-scudo.svg) 50% 50% / 108% auto no-repeat; mask: url(img/rosa/sfondo-scudo.svg) calc(50% - .5px) 50% / 108% auto no-repeat, url(img/rosa/sfondo-scudo.svg) calc(50% + .5px) 50% / 108% auto no-repeat, url(img/rosa/sfondo-scudo.svg) 50% calc(50% - .5px) / 108% auto no-repeat, url(img/rosa/sfondo-scudo.svg) 50% calc(50% + .5px) / 108% auto no-repeat, url(img/rosa/sfondo-scudo.svg) 50% 50% / 108% auto no-repeat; }
+.campaign { position: relative; overflow: hidden; }
+.campaign > .wrap { position: relative; z-index: 1; }
+.campaign::before { -webkit-mask-position: 50% 46%; mask-position: 50% 46%; -webkit-mask-size: max(100%, 640px) auto; mask-size: max(100%, 640px) auto; opacity: .4; }
+.fx-card__where { font-size: var(--t-m); line-height: 1.3; }
+.fx-card__teams { margin-top: 80px; display: flex; flex-direction: column; gap: 8px; font-size: var(--t-l); line-height: 1.1; }
+.fx-card__btn { align-self: center; margin-top: auto; min-width: 180px; padding: 7px 16px; border: 2px solid currentColor; font-size: var(--t-s); line-height: 1.5; text-transform: uppercase; text-align: center; transition: background-color .2s, color .2s; }
+.fx-card__btn:hover { background: var(--blu); color: var(--bianco); border-color: var(--blu); }
+/* Box grande */
+.fx-card--next { flex-basis: calc(500px * 2000 / 1335); padding: 32px; background: var(--blu); color: var(--bianco); }
+.fx-card--next > .fx-card__bg { position: absolute; z-index: 0; top: 0; left: 0; width: 100%; height: auto; aspect-ratio: 2000 / 1335; object-fit: cover; } /* foto intera, senza ritaglio: la card ha le sue proporzioni */
+.fx-card--next::before { content: ""; position: absolute; z-index: 0; inset: 0; background: linear-gradient(180deg, rgba(31,33,36,.55) 0%, rgba(31,33,36,.2) 45%, rgba(0,133,182,.92) 100%); }
+.fx-card--next .fx-card__date { margin-top: 32px; font-size: var(--t-2); line-height: 1.2; text-transform: uppercase; }
+.fx-card--next .fx-card__where { font-size: var(--t-m); }
+.fx-card__bottom { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.fx-card--next .fx-card__teams { margin: 0; font-size: var(--t-2); gap: 8px; }
+.fx-card__crests { display: flex; align-items: center; gap: 10px; }
+.fx-card__crests img, .fx-crest { width: 90px; height: 60px; object-fit: contain; }
+.fx-crest { display: grid; place-items: center; width: 60px; border: 2px solid currentColor; border-radius: 50%; font-size: 1.2rem; }
+.fx-slash { font-size: var(--t-2); line-height: 1; }
+
+/* Pagina notizie: ultima notizia a tutto schermo, poi tutte uguali, 3 per riga */
+.news-lead { padding: 0; }
+.news-lead__link { position: relative; display: block; height: 100svh; min-height: 520px; overflow: hidden; background: var(--nero); color: var(--bianco); }
+.news-lead__link img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.news-lead__link::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(31,33,36,0) 30%, rgba(31,33,36,.92) 100%); }
+.news-lead__text { position: absolute; z-index: 1; left: 50px; right: 50px; bottom: 90px; }
+.news-lead h2 { font-size: var(--t-articolo); line-height: .92; max-width: 16ch; margin: 0; text-transform: none; }
+.news-list { padding: var(--space-half) 0 var(--space); }
+/* Filtro notizie: menu a scomparsa, testi maiuscoli senza box */
+.filter-menu { position: relative; display: inline-block; margin-bottom: 24px; text-transform: uppercase; font-size: var(--t-m); }
+.filter-menu summary { display: inline-flex; align-items: center; gap: 10px; padding: 6px 0; cursor: pointer; list-style: none; color: var(--blu); }
+.filter-menu summary::-webkit-details-marker { display: none; }
+.filter-menu summary::after { content: ""; width: 8px; height: 8px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform .2s var(--ease-out); }
+.filter-menu[open] summary::after { transform: translateY(2px) rotate(-135deg); }
+.filter-menu__list { position: absolute; z-index: 5; top: 100%; left: 0; min-width: 240px; display: grid; padding: 8px 0; background: var(--bg); border-top: 1px solid var(--line); }
+.filter-menu__list button { padding: 6px 0; border: 0; background: none; text-align: left; text-transform: uppercase; cursor: pointer; color: var(--blu); opacity: .6; }
+.filter-menu__list button:hover, .filter-menu__list button[aria-selected="true"] { opacity: 1; }
+.filter-menu__list button[aria-selected="true"] { text-decoration: underline; text-underline-offset: 4px; }
+.news-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Squadre: tessere con foto */
+.teams-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); }
+.tile { position: relative; border-radius: 0; overflow: hidden; aspect-ratio: 3/4; color: #fff; display: flex; align-items: flex-end; }
+.tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tile::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 40%, rgba(31,33,36,.9)); }
+.tile div { position: relative; z-index: 1; padding: clamp(14px, 1.6vw, 22px); min-width: 0; }
+.tile h3 { font-size: var(--t-2); overflow-wrap: break-word; }
+.tile p { font-size: var(--t-s); color: var(--cielo); margin-top: 6px; }
+
+/* Calendario */
+.fixtures { background: var(--white); border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; }
+.fx { display: grid; grid-template-columns: 110px 1fr auto; gap: 24px; align-items: center; padding: 20px 26px; }
+.fx + .fx { border-top: 1px solid var(--line); }
+.fx .date { font-family: var(--display); font-size: 1.5rem; line-height: 1; }
+.fx .date small { display: block; font-family: var(--body); font-size: .82rem; color: var(--muted); font-weight: 500; margin-top: 4px; }
+.fx .vs { font-family: var(--display); font-size: 1.4rem; }
+.fx .vs small { display: block; font-family: var(--body); font-weight: 500; font-size: .9rem; color: var(--muted); }
+.fx .tag { font-size: .85rem; padding: 6px 12px; border-radius: 999px; background: var(--azzurro-chiaro); color: var(--navy-2); }
+.fx .res { font-family: var(--display); font-size: 1.6rem; }
+
+/* Storia: numeri */
+/* Scritta "Dal 1907 la squadra di Treviglio" (Figma TREV 1519:1027, tavola 1512px).
+   Misure ricavate dal render del Figma: a 1512px la prima riga è alta 174px (maiuscole) e larga 950px,
+   la seconda alta 71px e larga 953px, 36px tra le due. Tutto in vw: proporzioni identiche a ogni larghezza.
+   255px -> 16.865vw, 104px -> 6.881vw; spaziatura -18.8px -> -1.241vw, -13.2px -> -0.870vw.
+   Il padding-right compensa la spaziatura dopo l'ultima lettera, così il testo resta centrato. */
+/* Più aria: la scritta scende e la Storia si allontana (2 × lo spazio tra sezioni, sopra e sotto) */
+.motto { padding: calc(var(--space) * 2) 0; overflow-x: clip; }
+.motto__text { margin: 0; font-family: var(--beaufort); font-weight: 500; font-style: italic; color: #004266; text-align: center; text-transform: uppercase; }
+.motto__line { display: block; white-space: nowrap; will-change: transform; }
+.motto__line--big { font-size: 11.8vw; line-height: .9; letter-spacing: var(--beaufort-tracking); }
+.motto__line--small { font-size: 4.4vw; line-height: 1.3; letter-spacing: var(--beaufort-tracking); }
+/* Comparsa legata allo scroll: --p va da 0 (fuori pagina) a 1 (in posizione), aggiornato da site.js */
+.motto.is-linked .motto__line { transform: translate3d(calc((1 - var(--p, 0)) * var(--from) * 100vw), 0, 0); }
+.motto.is-linked .motto__line--big { --from: -1; }
+.motto.is-linked .motto__line--small { --from: 1; }
+
+.heritage { padding: var(--space) 0; background: var(--navy); color: #fff; position: relative; overflow: hidden; }
+.heritage .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--col-gap); align-items: center; }
+.heritage .lead { color: var(--cielo); }
+.heritage h2 { color: #fff; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: rgba(255,255,255,.18); border-radius: var(--radius); overflow: hidden; }
+.stat { background: var(--navy); padding: 30px 28px; }
+.stat b { display: block; color: var(--cielo); font-family: var(--display); font-size: var(--t-1); line-height: 1; }
+.stat span { color: var(--cielo); font-size: var(--t-s); }
+.heritage .btn { margin-top: 30px; }
+
+/* Partner */
+
+
+
+
+/* Pagina Partner (come il Grosseto): un blocco per categoria, titolo Bastardo Semibold 24px, loghi 6 per riga (2 colonne ciascuno) */
+.partner-page { padding: 32px 0 0; }
+.partner-block { padding: 32px 0 45px; }
+.partner-block h3 { margin-bottom: 24px; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: var(--t-3); line-height: 1; letter-spacing: -0.05em; color: var(--blu-notte); text-transform: uppercase; }
+.partner-block .logos { margin-top: 0; }
+/* Carousel sponsor delle pagine interne (come il Grosseto): riga grigia sulla griglia, titolo e link,
+   loghi (max 144 × 64) che scorrono a velocità costante, 6 visibili su desktop, 3 su telefono */
+.partners-rail { position: relative; padding: 7rem 0 0; }
+.partners-rail::before { content: ""; position: absolute; top: 3.4rem; left: var(--gutter); right: var(--gutter); height: 1px; background: var(--line); }
+.partners-rail .section-head { margin-bottom: 2.75rem; }
+.partners-rail .section-head h2 { margin: 0; }
+.partners-rail__viewport { overflow: hidden; padding-bottom: 8.5rem; }
+.partners-rail__track { --rail-count: 12; --rail-item: calc(100vw / 6); display: flex; width: max-content; animation: partners-loop calc(var(--rail-count) * 2s) linear infinite; }
+
+.partners-rail__clone { display: contents; }
+.partners-rail__item { flex: 0 0 var(--rail-item); display: grid; place-items: center; min-height: 6.25rem; padding: 0 1.25rem; }
+.partners-rail__logo { display: grid; place-items: center; width: 100%; max-width: 9rem; height: 4rem; color: var(--blu); font-size: .8rem; text-align: center; }
+a.partners-rail__logo, a.logo-slot { text-decoration: none; cursor: pointer; }
+a.partners-rail__logo img { transition: transform .3s ease; }
+@media (hover: hover) { a.partners-rail__logo:hover img { transform: scale(1.06); } }
+.partners-rail__logo img { display: block; width: 100%; height: 4rem; object-fit: contain; object-position: center; }
+@keyframes partners-loop { to { transform: translateX(-50%); } }
+@media (max-width: 768px) { .partners-rail__track { --rail-item: calc(100vw / 3); } .partners-rail__viewport { padding-bottom: 5rem; } }
+@media (prefers-reduced-motion: reduce) { .partners-rail__track { animation: none; } }
+.logos { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--col-gap); margin-top: 28px; }
+.logos--main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.logos--main .logo-slot { --logo-pad: 9% 14%; }
+.logo-slot:has(img) { position: relative; }
+.logo-slot img { position: absolute; inset: 0; width: 100%; height: 100%; padding: var(--logo-pad, 9% 12%); box-sizing: border-box; object-fit: contain; mix-blend-mode: multiply; }
+.logo-slot { aspect-ratio: 233/160; border: 1px solid var(--line); border-radius: 0; display: grid; place-items: center; color: var(--blu); font-size: .9rem; text-align: center; padding: 18px 22px; background: var(--white); }
+
+/* Pagine interne */
+/* Hero delle pagine interne (Figma "PAGINE INTERNE", poi ridotta del 30%): foto a tutta larghezza alta 482px a 1512 (31,92vw),
+   titolo Beaufort Pro Medium 140px bianco, spaziatura -6%, centrato in verticale e allineato alla prima colonna */
+.page-hero { position: relative; display: flex; align-items: center; min-height: max(320px, 31.92vw); max-height: 70svh; padding: var(--header-h) 0 0; overflow: hidden; color: var(--bianco); background: var(--nero); }
+.page-hero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.page-hero::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(31,33,36,.45), rgba(31,33,36,.25) 45%, rgba(31,33,36,.45)); }
+.page-hero .wrap { position: relative; z-index: 1; width: 100%; }
+.page-hero h1 { font-family: var(--beaufort); font-weight: 500; font-size: var(--t-hero); line-height: .88; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; overflow-wrap: anywhere; }
+.subnav { background: var(--white); border-bottom: 1px solid var(--line); position: sticky; top: var(--header-h); z-index: 40; }
+.subnav .wrap { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+.subnav a { padding: 16px 14px; white-space: nowrap; border-bottom: 3px solid transparent; color: var(--muted); }
+.subnav a:hover { color: var(--ink); border-color: var(--azzurro); }
+
+.prose { max-width: 70ch; }
+.prose p { color: var(--ink); }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--col-gap); align-items: center; }
+.split img { border-radius: var(--radius); width: 100%; aspect-ratio: 4/5; object-fit: cover; }
+
+/* Timeline storia */
+
+/* Organigramma */
+
+/* Rosa */
+/* La rosa (Figma "PAGINE INTERNE"): schede larghe 3 colonne (343 × 467 a 1512), 4px tra l'una e l'altra.
+   Livelli dal basso: sfondo azzurro chiaro, foto del giocatore (scontornata, appoggiata in basso), nome in cima a tutto.
+   Nome: Beaufort Pro Bold Italic 40px su 343 (11,66% della scheda), spaziatura -6%, interlinea 0,8. */
+@font-face { font-family: "NM Bastardo"; font-weight: 600; src: local("Bastardo Grotesk Semibold"), local("BastardoGrotesk-Semibold"); }
+.roster-group { margin-bottom: 48px; }
+.roster-group > h3, .roster-group > h2 { margin-bottom: 16px; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: var(--t-3); line-height: 1.1; letter-spacing: -0.05em; color: var(--blu-notte); text-transform: uppercase; }
+.roster { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); }
+.player { position: relative; container-type: inline-size; aspect-ratio: 4 / 5; overflow: hidden; background: #0076B6; }
+.player__photo { position: absolute; inset: 0; z-index: 1; }
+.player__photo img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; }
+
+/* Giovanili */
+.tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.tabs button { font: inherit; padding: 7px 18px; border-radius: 0; border: 1.5px solid var(--line); background: var(--white); cursor: pointer; color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--navy); color: #fff; border-color: var(--navy); }
+.panel[hidden] { display: none; }
+.panel .intro { color: var(--muted); margin-bottom: 22px; max-width: 64ch; }
+.chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); }
+.chip { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 18px 20px; }
+.chip b { font-family: var(--display); font-size: 1.45rem; display: block; line-height: 1.05; }
+.chip span { font-size: .9rem; color: var(--muted); }
+.values { display: grid; grid-template-columns: calc(6 * var(--col) + 5 * var(--col-gap)) minmax(0, 1fr) minmax(0, 1fr); gap: var(--col-gap); }
+.value { border-radius: var(--radius); padding: 30px; background: var(--white); border: 1px solid var(--line); }
+.value:first-child { background: var(--blu); border-color: var(--blu); color: var(--cielo); grid-row: span 2; display: flex; flex-direction: column; justify-content: flex-end; }
+.value h3 { font-size: var(--t-3); margin-bottom: 10px; }
+.value p { color: inherit; opacity: .85; }
+
+/* Biglietti */
+.tickets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
+.ticket { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; display: flex; flex-direction: column; gap: 10px; }
+.ticket .price { font-family: var(--display); font-size: var(--t-2); line-height: 1; }
+.ticket.feat { background: var(--navy); color: #fff; border-color: var(--navy); }
+.ticket.feat p { color: var(--cielo); }
+.ticket p { color: var(--muted); flex: 1; }
+
+/* Contatti */
+.contact-grid { display: grid; grid-template-columns: calc(5 * var(--col) + 4 * var(--col-gap)) minmax(0, 1fr); gap: var(--col-gap); }
+.contact-list { display: grid; gap: 14px; }
+.contact-item { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+.contact-item span { display: block; font-size: .85rem; color: var(--azzurro); }
+.contact-item a, .contact-item b { font-size: 1.2rem; }
+.contact-item a:hover { color: var(--azzurro); }
+form { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); padding: 36px; display: grid; gap: 18px; }
+.field { display: grid; gap: 8px; }
+.field label { font-size: .95rem; }
+.field input, .field select, .field textarea { font: inherit; padding: 13px 15px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); }
+.field input:focus, .field select:focus, .field textarea:focus { outline: 3px solid rgba(0,133,182,.35); border-color: var(--azzurro); }
+.field small { color: var(--muted); font-size: .85rem; }
+.form-ok { display: none; padding: 14px 16px; border-radius: 10px; background: var(--azzurro-chiaro); color: var(--navy-2); }
+form.sent .form-ok { display: block; }
+/* Pagine informative (come Contatti del Grosseto): nome del club 40px, voci con etichetta Bastardo Semibold 24px e testo 19,2px */
+/* Modulo contatti minimal: niente box, campi con sola riga sotto, due per riga sulla griglia (6 colonne ciascuno) */
+/* Mappa Google a tutta larghezza; altezza = quella di prima (16:10 su 5 colonne) + 15% */
+.map { margin-top: 18px; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); aspect-ratio: 16/10; }
+.map iframe { width: 100%; height: 100%; border: 0; }
+
+/* Banda CTA */
+.band { background: var(--blu); color: var(--cielo); padding: var(--space) 0; }
+.band .wrap { display: flex; justify-content: space-between; align-items: center; gap: 32px; flex-wrap: wrap; }
+.band h2 { margin: 0; font-size: var(--t-1); max-width: 18ch; }
+
+/* Piede */
+/* Piè di pagina (forma presa da Nude Project): fisso sotto la pagina, il contenuto scorrendo lo scopre
+   mentre sale dal 25% a 0 (site.js). In alto presentazione a sinistra e tre colonne di link a destra,
+   riga con copyright e social, in fondo il logotipo TREVIGLIESE 1907 a tutta larghezza. */
+/* Footer con i colori dell'header: azzurro #3BBAFF e testi #00445D */
+.footer { background: #3BBAFF; color: #00445D; border-top: 0; padding-top: 40px; font-size: .82rem; line-height: 1.45; }
+.footer__top { display: grid; grid-template-columns: calc(6 * var(--col) + 5 * var(--col-gap)) minmax(0, 1fr); grid-template-rows: auto auto; column-gap: var(--col-gap); row-gap: 32px; padding: 0 var(--gutter) 40px; }
+.footer__intro { grid-row: 1 / 3; display: flex; flex-direction: column; gap: 16px; max-width: calc(5 * var(--col) + 4 * var(--col-gap)); }
+.footer__label { margin: 0 0 14px; color: #00445D; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; }
+.footer__intro .footer__label { margin: 0; }
+.footer__about { color: #00445D; }
+.footer__note { margin-top: auto; color: #00445D; opacity: .7; }
+/* Firma "Made by Studio Doppio": logo nel colore del testo del footer */
+.footer__credit { display: flex; align-items: center; gap: 12px; opacity: 1; font-size: .82rem; line-height: 1; }
+.footer__credit a { display: inline-flex; align-items: center; padding: 6px 0; }
+.footer__credit img { display: block; width: auto; height: 20px; }
+.footer__credit a:hover { opacity: .7; }
+.footer__credit a:focus-visible { outline-offset: 4px; }
+.footer p + p { margin-top: 0; }
+.footer__menus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); }
+.footer__col ul { list-style: none; }
+.footer__col li { margin-bottom: 6px; }
+.footer__col a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.footer__col a:hover { text-decoration: underline; }
+.footer__bottom { grid-column: 2; display: flex; align-items: center; justify-content: space-between; gap: 16px; align-self: end; }
+.footer__social { display: flex; gap: var(--col-gap); margin-right: -10px; }
+.footer__social .social:hover { background: rgba(0, 68, 93, .12); }
+/* Logotipo: Beaufort Pro Medium, spaziatura -6%, largo esattamente quanto la griglia (100vw meno i due margini).
+   0.13912 = corpo / larghezza del disegno delle lettere (misurato); text-indent toglie lo spazio prima della T. */
+.footer__mark { margin: 0; padding: 0 var(--gutter) 16px; font-family: var(--beaufort); font-weight: 500; font-size: calc(var(--grid-w) * .0797); line-height: .8; text-indent: -.033em; letter-spacing: var(--beaufort-tracking); color: #00445D; text-transform: uppercase; white-space: nowrap; }
+/* Comparsa: solo con JavaScript attivo e se il footer entra nello schermo */
+html.footer-reveal main { position: relative; z-index: 1; background: var(--bg); }
+html.footer-reveal .footer { position: fixed; z-index: 0; left: 0; right: 0; bottom: 0; will-change: transform; }
+.footer-spacer { height: var(--footer-h, 0px); }
+@media (max-width: 1080px) {
+  .footer__top { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 40px; }
+  .footer__intro { grid-row: auto; max-width: 602px; }
+  .footer__note { margin-top: 0; }
+  .footer__bottom { grid-column: auto; }
+}
+@media (max-width: 768px) {
+  .footer { padding-top: 32px; }
+  .footer__top { row-gap: 32px; padding-bottom: 32px; }
+  .footer__bottom { flex-wrap: wrap; }
+  .footer__mark { padding-bottom: 12px; }
+}
+@media (max-width: 600px) {
+  .footer__menus { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px var(--col-gap); }
+  .footer__col:last-child { grid-column: 1 / -1; }
+}
+
+/* Comparsa allo scroll */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.16,1,.3,1), transform .7s cubic-bezier(.16,1,.3,1); transition-delay: calc(var(--i, 0) * 70ms); }
+  .reveal.in { opacity: 1; transform: none; }
+}
+
+/* Responsive */
+@media (max-width: 1080px) {
+  :root { }
+  /* Prossima partita: stemmi sopra, nomi sotto */
+  .next-match { --nm-side: var(--gutter); }
+  .nm-row { grid-template-columns: 1fr 1fr; grid-template-areas: "crests crests" "home away"; gap: 24px 16px; margin-top: 36px; }
+  .nm-crests { grid-area: crests; justify-content: center; }
+  .nm-team--home { grid-area: home; text-align: center; }
+  .nm-team--away { grid-area: away; text-align: center; }
+  .nm-team { font-size: clamp(16px, 5vw, var(--t-2)); white-space: normal; overflow-wrap: anywhere; }
+  .nm-info { margin-top: 40px; }
+  .teams-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .roster { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .logos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .heritage .wrap { grid-template-columns: 1fr; row-gap: 40px; }
+
+  .chips { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  :root { --space: 72px; --space-half: 36px; }
+  body { font-size: var(--t-m); }
+  .heritage .wrap, .split, .contact-grid { grid-template-columns: 1fr; row-gap: 40px; }
+  .tickets, .values { grid-template-columns: 1fr; }
+  .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fx { grid-template-columns: 1fr; gap: 8px; padding: 18px; }
+  .roster { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  form { padding: 26px 20px; }
+  .section-head { flex-direction: column; align-items: start; }
+  .value:first-child { grid-row: auto; }
+}
+/* Header sotto i 1200px: logo a sinistra, social e Biglietti a destra; voci su una seconda riga che scorre di lato */
+@media (max-width: 960px) {
+  .news-grid { grid-template-columns: repeat(2, 1fr); }
+  .news-strip .news-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .news-strip { padding-top: 64px; }
+  .news-strip__head { flex-wrap: wrap; }
+  .strip-arrow { display: none; }
+  .news-grid, .news-strip .news-grid { grid-template-columns: 1fr; }
+  .news-lead__text { left: 16px; right: 16px; bottom: 48px; }
+  .next-match h2 { font-size: var(--t-1); }
+  .nm-crests { gap: 28px; }
+  .nm-crest { width: 80px; height: 115px; }
+  .nm-crest--other { width: 76px; height: 76px; margin: 19px 0; font-size: 26px; border-width: 2px; }
+  .fx-card { flex-basis: 74vw; height: 440px; }
+  .fx-card--next { flex-basis: 88vw; padding: 24px; }
+  .fx-card--next .fx-card__date, .fx-card--next .fx-card__teams { font-size: var(--t-2); }
+  .fx-card__bottom { flex-direction: column; align-items: flex-start; }
+  .fx-card__date { margin-top: 64px; }
+  .fx-card__teams { margin-top: 48px; }
+  .slide-controls { right: 16px; bottom: 24px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide, .header { transition: none; }
+  .marquee__track { animation: none; }
+  .slide-dot.is-active::after { animation: none; transform: scaleX(1); }
+}
+[hidden] { display: none !important; }
+/* Loghi partner: due colonne sui telefoni stretti (dopo le altre regole, così prevale) */
+@media (max-width: 400px) {
+  .logos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+/* ===== Pagine Squadre, Giovanili, Società (rifatte) ===== */
+/* Filtro tra pagine sorelle (Prima squadra / Femminile / Special, Storia / Organigramma / Safeguarding): testi maiuscoli, attivo sottolineato */
+.page-filter { border-bottom: 1px solid var(--line); }
+.page-filter .wrap { display: flex; gap: 32px; overflow-x: auto; scrollbar-width: none; }
+.page-filter a { padding: 22px 0; white-space: nowrap; text-transform: uppercase; color: var(--blu); opacity: .55; text-underline-offset: 6px; transition: opacity .2s; }
+.page-filter a:hover { opacity: 1; }
+.page-filter a[aria-current] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; }
+/* Frase d'apertura in Beaufort Pro Medium */
+
+/* Apertura: testo sulle colonne 1-7, dati o foto sulle colonne 9-12 */
+
+
+
+
+
+
+
+
+
+
+
+/* Rosa senza foto (Femminile): elenco di nomi su fondo azzurro chiaro, un gruppo per ruolo */
+
+
+
+
+
+/* Chiusura con frase e invito */
+
+
+
+.campaign a.btn { white-space: normal; }
+/* Special: dati grandi su azzurro chiaro e fila di foto */
+
+
+
+
+
+
+
+/* Giovanili: tre percorsi affiancati (4 colonne ciascuno), squadre in righe */
+
+
+
+
+
+
+
+
+/* Valori su fascia blu */
+
+
+
+
+
+
+
+/* Società: storia con anni grandi in Beaufort e citazioni in corsivo */
+/* Home: campagna abbonamenti su azzurro chiaro, testo sulle colonne 1-6 e foto sulle 7-12 */
+.campaign { padding: var(--space) 0; background: var(--cielo); }
+.campaign .wrap { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px var(--col-gap); align-items: center; }
+.campaign__kicker { margin-bottom: 16px; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: var(--t-3); line-height: 1; letter-spacing: -0.05em; color: var(--blu-notte); text-transform: uppercase; }
+.campaign__title { margin: 0 0 24px; font-family: var(--beaufort); font-weight: 500; font-size: var(--t-1); line-height: .98; max-width: 10.2em; letter-spacing: var(--beaufort-tracking); color: var(--blu-notte); text-transform: uppercase; } /* stessa misura di Next match; max-width tiene il titolo su 3 righe */
+.campaign__text p:not(.campaign__kicker) { max-width: 40ch; margin-bottom: 28px; color: var(--blu-notte); }
+.campaign .btn { color: var(--blu-notte); }
+.campaign__photo { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
+@media (max-width: 1080px) {
+
+
+
+
+
+}
+@media (max-width: 768px) {
+
+
+
+
+  .campaign .wrap { grid-template-columns: 1fr; }
+  .campaign__title { font-size: var(--t-1); }
+
+  .page-filter .wrap { gap: 24px; }
+  .page-filter a { padding: 18px 0; }
+}
+@media (max-width: 400px) {
+
+}
+/* Hover sui box (come US Grosseto): l'immagine si ingrandisce al 110% in 0,4s dentro il box, che la ritaglia.
+   I box senza immagine cambiano sfondo con la stessa durata. Solo con mouse: sui touch non c'è hover. */
+.news-card img, .tile img, .fx-card__bg, .news-lead__link img { transition: transform .4s ease; }
+.fx-card, .ticket, .person, .chip, .value, .logo-slot, .contact-item { transition: background-color .4s ease; }
+@media (hover: hover) and (pointer: fine) {
+  .news-card:hover img, .tile:hover img, .news-lead__link:hover img { transform: scale(1.1); }
+  .ticket:hover, .person:hover, .chip:hover, .value:hover, .logo-slot:hover, .contact-item:hover { background-color: var(--cielo); }
+  .fx-card:not(.fx-card--next):hover { background-color: #b5eafd; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .news-card img, .tile img, .fx-card__bg, .news-lead__link img { transition: none; }
+}
+/* ===== Header mobile (come US Grosseto): menu a sinistra, logo al centro, social e Biglietti a destra ===== */
+.menu-toggle, .mobile-menu { display: none; }
+@media (max-width: 1100px) {
+  :root { --header-h: 64px; }
+  .header__bar { position: relative; grid-template-columns: auto 1fr auto; grid-template-areas: "toggle social tickets"; grid-template-rows: 64px; column-gap: 0; height: var(--header-h); }
+  .header__nav { display: none; }
+  .menu-toggle { grid-area: toggle; justify-self: start; display: grid; place-content: center; gap: 7px; width: 44px; height: 44px; margin-left: -11px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+  .menu-toggle span { display: block; width: 22px; height: 2px; background: currentColor; transition: transform .3s var(--ease-out); }
+  .menu-toggle[aria-expanded="true"] span:first-child { transform: translateY(4.5px) rotate(45deg); }
+  .menu-toggle[aria-expanded="true"] span:last-child { transform: translateY(-4.5px) rotate(-45deg); }
+  .brand { position: absolute; left: 50%; top: 50%; margin: 0; transform: translate(-50%, -50%); }
+  .brand img { height: 48px; }
+  .header__social { justify-self: end; gap: 10px; margin: 0 12px 0 0; }
+  .header__social .social { width: 21px; height: 44px; }
+  .header__social .social svg { width: 21px; height: 20px; }
+  .header-tickets { height: 26px; min-width: 0; padding: 0 8px; border-radius: 5px; font-size: 13px; }
+  /* Pannello a tendina: blu del club, voci grandi in Beaufort, sottovoci che si aprono con la freccia */
+  html .header.menu-open:not(.x) { color: #00445D; background: #3BBAFF; border-color: rgba(0, 68, 93, .25); }
+  .header.menu-open .header-tickets { color: #004266; border-color: #004266; }
+  .mobile-menu { display: block; position: fixed; top: var(--header-h); left: 0; right: 0; bottom: 0; overflow-y: auto; overscroll-behavior: contain; padding: 16px var(--gutter) calc(40px + env(safe-area-inset-bottom, 0px)); background: #3BBAFF; color: #00445D; opacity: 0; transform: translateY(-8px); transition: opacity .22s ease, transform .22s var(--ease-out); }
+  .mobile-menu[hidden] { display: none; }
+  .mobile-menu.is-open { opacity: 1; transform: none; }
+  .mobile-menu__list { list-style: none; }
+  .mobile-menu__item { border-bottom: 1px solid rgba(0, 68, 93, .25); }
+  .mobile-menu__row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; }
+  .mobile-menu__link { display: inline-flex; align-items: center; min-height: 44px; font-family: var(--beaufort); font-weight: 500; font-size: var(--t-3); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; color: #00445D; }
+  .mobile-menu__link[aria-current] { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  .mobile-menu__toggle { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; border: 0; background: none; color: #00445D; cursor: pointer; }
+  .mobile-menu__toggle svg { width: 22px; height: 22px; transition: transform .3s var(--ease-out); }
+  .mobile-menu__toggle[aria-expanded="true"] svg { transform: rotate(90deg); }
+  .mobile-menu__sub { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s var(--ease-out), visibility 0s linear .3s; }
+  .mobile-menu__sub > ul { overflow: hidden; list-style: none; }
+  .mobile-menu__sub.is-open { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .36s var(--ease-out), visibility 0s; }
+  .mobile-menu__sub a { display: flex; align-items: center; min-height: 44px; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: var(--t-m); letter-spacing: -0.05em; text-transform: uppercase; color: #0076B6; }
+  .mobile-menu__sub li:last-child a { margin-bottom: 12px; }
+  html.menu-locked { overflow: hidden; }
+}
+@media (max-width: 400px) {
+  .header__social .social { width: 19px; height: 44px; }
+  .header__social .social svg { width: 19px; height: 18px; }
+  .header-tickets { padding: 0 6px; font-size: 12px; }
+  .brand img { height: 44px; }
+}
+@media (max-width: 340px) {
+  .header__social .social { width: 17px; height: 44px; }
+  .header__social .social svg { width: 17px; height: 16px; }
+  .header-tickets { font-size: 11px; padding: 0 5px; }
+  .brand img { height: 34px; }
+}
+@media (max-width: 1100px) and (prefers-reduced-motion: reduce) {
+  .mobile-menu, .mobile-menu__sub, .menu-toggle span, .mobile-menu__toggle svg { transition: none; }
+}
+/* ===== Animazione d'ingresso della home =====
+   Fondo azzurro dell'header, NOI / SIAMO / TREVIGLIO arrivano uno alla volta da uno zoom grande e sfocato (motion blur)
+   alla dimensione giusta, in Beaufort Pro Medium Italic come nel Figma, nel blu delle voci;
+   poi il fondo sparisce, TREVIGLIO diventa bianco e da lì parte lo scorrimento (site.js). */
+.intro { display: none; }
+html.intro-on .intro { display: block; position: fixed; inset: 0; z-index: 100; pointer-events: none; }
+.intro__bg { position: absolute; inset: 0; background: #3BBAFF; }
+.intro__stage { position: absolute; left: 0; right: 0; top: 50%; height: 1em; transform: translateY(-50%); font-family: var(--beaufort); font-weight: 500; font-style: italic; font-size: var(--hero-type); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; color: #00445D; }
+.intro__word { position: absolute; left: 50%; top: 0; margin-top: -.2em; padding: .2em .3em; white-space: nowrap; /* margine attorno alle lettere: il font inclinato esce dal box e con sfocatura/zoom veniva tagliato */ opacity: 0; transform: translateX(-50%) scale(2.4); transform-origin: 50% 55%; will-change: transform, filter, opacity; }
+html.intro-on .header, html.intro-on .marquee, html.intro-on .slide-controls { opacity: 0; }
+html.intro-done .header, html.intro-done .slide-controls { transition: opacity .4s ease; }
+/* Fine ingresso: resta visibile solo "Treviglio", poi le altre scritte entrano in dissolvenza e solo dopo parte lo scorrimento */
+.marquee__item, .marquee__outline { transition: color .45s ease; }
+.marquee.is-entering .marquee__item, .marquee.is-entering .marquee__lead .marquee__outline { color: rgba(255, 255, 255, 0); }
+.marquee.is-entering .marquee__lead { color: #fff; }
+
+/* ===== Filtro pagine squadre (18-11-2026): sezioni a sinistra, squadre a destra.
+   Sotto i 768px diventano due menu a tendina come su usgrosseto1912.it (mobile): etichetta maiuscola,
+   freccia sottile che ruota, pannello a tutta larghezza che scende con dissolvenza in 0,3s. ===== */
+.page-filter { position: relative; z-index: 20; background: var(--bianco); }
+.page-filter .wrap:has(.pf-group) { justify-content: space-between; overflow: visible; }
+.pf-group { display: flex; }
+.pf-group--end { margin-left: auto; }
+.pf-menu { display: flex; gap: 32px; }
+.pf-toggle { display: none; }
+.pf-menu a { padding: 22px 0; white-space: nowrap; text-transform: uppercase; color: var(--blu); opacity: .55; text-underline-offset: 6px; transition: opacity .2s; }
+.pf-menu a:hover { opacity: 1; }
+.pf-menu a[aria-current] { opacity: 1; text-decoration: underline; text-decoration-thickness: 2px; }
+@media (max-width: 768px) {
+  .pf-toggle { display: inline-flex; align-items: center; gap: 8px; min-height: 56px; padding: 0; background: none; border: 0; color: var(--blu); font: inherit; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .page-filter .wrap { gap: 12px; }
+  .pf-group { min-width: 0; }
+  .pf-group--start { flex: 0 1 auto; }
+  .pf-group--end { flex: 0 0 auto; }
+  .pf-toggle { max-width: 100%; white-space: nowrap; font-size: 15px; text-align: left; }
+  .pf-toggle__label { overflow: hidden; text-overflow: ellipsis; padding-right: .08em; } /* con la spaziatura negativa l'ultima lettera veniva tagliata */
+  .pf-chevron { flex: none; transition: transform .3s ease-out; }
+  .pf-toggle[aria-expanded="true"] .pf-chevron { transform: rotate(180deg); }
+  .pf-menu { position: absolute; left: 0; right: 0; top: 100%; display: grid; gap: 0; padding: 6px var(--gutter) 14px; background: var(--bianco); border-bottom: 1px solid var(--line);
+    opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .3s ease-out, transform .3s ease-out, visibility 0s linear .3s; }
+  .pf-group.is-open .pf-menu { opacity: 1; visibility: visible; transform: none; transition: opacity .3s ease-out, transform .3s ease-out, visibility 0s; }
+  .pf-group--end .pf-menu { text-align: right; }
+  .pf-menu a { padding: 9px 0; opacity: .6; }
+  .pf-menu a[aria-current] { display: none; }
+}
+@media (max-width: 768px) and (prefers-reduced-motion: reduce) { .pf-menu, .pf-group.is-open .pf-menu { transform: none; } }
+
+/* Schede della pagina Squadre */
+.tab-panel[hidden] { display: none; }
+.tab-panel { padding: var(--space-half) 0 var(--space); }
+#rosa.tab-panel { padding-bottom: var(--space-half); }
+
+
+
+
+
+
+/* Calendario */
+
+
+
+
+@keyframes match-in { from { opacity: 0; transform: translateY(8px); } }
+
+
+
+
+
+
+
+
+.btn-more { display: inline-flex; align-items: center; gap: 8px; margin: 24px 0 0; padding: 8px 0; border: 0; background: none; color: var(--blu); font: inherit; text-transform: uppercase; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: opacity .2s ease; }
+.btn-more__arrow { transition: transform .25s var(--ease-out); }
+.btn-more:active .btn-more__arrow { transform: translateY(3px); }
+@media (hover: hover) and (pointer: fine) { .btn-more:hover .btn-more__arrow { transform: translateY(2px); } .btn-more:hover { opacity: .75; } }
+.btn-more[hidden] { display: none; }
+
+/* Classifica: widget gratuito Tuttocampo (si aggiorna da solo) */
+.standings-widget { display: flex; justify-content: center; }
+.standings-widget iframe { display: block; width: 100%; height: 800px; border: 0; }
+/* Tabella classifica (non più usata: sostituita dal widget) */
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+/* Girone: una colonna centrata, logo sopra il nome, molta aria tra le squadre */
+
+
+
+
+
+
+
+
+@media (max-width: 1080px) {
+
+}
+@media (max-width: 768px) {
+  .tab-panel { padding-top: 40px; }
+
+
+
+
+
+
+
+
+
+
+}
+@media (max-width: 420px) {
+  .pf-toggle { font-size: 14px; }
+
+
+
+
+
+}
+@media (max-width: 360px) {
+  .pf-toggle__label[data-short] { font-size: 0; }
+  .pf-toggle__label[data-short]::after { content: attr(data-short); font-size: 14px; }
+}
+
+/* ===== Animazioni in scorrimento della homepage (27-11-2026) =====
+   site.js aggiunge .m + una variante agli elementi della home; quando entrano nello schermo ricevono .is-in.
+   Finito l'ingresso le classi vengono tolte, così restano le transizioni di hover originali.
+   Senza JS, o con "riduci movimento", tutto è subito visibile (al massimo una dissolvenza). */
+@media (prefers-reduced-motion: no-preference) {
+  .m { transition: opacity .7s var(--ease-out), transform .8s var(--ease-out), clip-path 1s var(--ease-out); transition-delay: var(--d, 0ms); }
+  .m-up:not(.is-in) { opacity: 0; transform: translateY(32px); }
+  .m-left:not(.is-in) { opacity: 0; transform: translateX(-48px); }
+  .m-right:not(.is-in) { opacity: 0; transform: translateX(48px); }
+  .m-pop:not(.is-in) { opacity: 0; transform: scale(.88); }
+  .m-wipe:not(.is-in) { clip-path: inset(100% 0 0 0); }
+  .m-wipe img { transition: transform 1.2s var(--ease-out); transition-delay: var(--d, 0ms); }
+  .m-wipe:not(.is-in) img { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .m { transition: opacity .4s ease; transition-delay: var(--d, 0ms); }
+  .m:not(.is-in) { opacity: 0; }
+}
+.next-match { overflow-x: clip; } /* le squadre che entrano dai lati non devono allargare la pagina */
+
+/* Animazione d ingresso: pagina ferma (niente scroll) finché non compare il sito, su ogni schermo */
+html.intro-on, html.intro-on body { overflow: hidden; overscroll-behavior: none; }
+html.intro-on body { touch-action: none; }
+
+/* Organigramma (impaginazione di usgrosseto1912.it/societa/organigramma): titolo, poi una riga per ruolo con linea a tutta larghezza */
+.org { padding: 64px 0 56px; }
+.org__title { margin: 0 0 32px; font-family: var(--beaufort); font-weight: 400; font-size: var(--t-2); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; color: var(--blu-notte); }
+.org__list { margin: 0; padding: 0; list-style: none; }
+.org__item { padding: 24px 0 26px; border-bottom: 1px solid var(--blu); }
+.org__role { margin: 0 0 12px; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: var(--t-3); line-height: 2.2; letter-spacing: -0.05em; text-transform: uppercase; color: var(--blu-notte); }
+.org__name { margin: 0; font-size: var(--t-l); line-height: 1.2; color: var(--blu); }
+.org__name + .org__name { margin-top: 10px; }
+@media (max-width: 768px) {
+  .org { padding: 48px 0 40px; }
+  .org__title { font-size: var(--t-2); }
+  .org__role { font-size: var(--t-3); line-height: 1.45; }
+  .org__name { font-size: var(--t-l); line-height: 1.375; }
+}
+
+/* Safeguarding: apertura su due colonne, documenti in due blocchi azzurri di solo testo, segnalazioni su blu scuro con righe come l'organigramma */
+.sg-intro { padding: var(--space) 0 var(--space-half); }
+.sg-intro .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: 32px; align-items: start; }
+.sg-intro h2 { grid-column: 1 / span 6; margin: 0; font-family: var(--beaufort); font-weight: 400; font-size: var(--t-1); line-height: .92; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; text-wrap: balance; color: var(--blu-notte); }
+.sg-intro__text { grid-column: 8 / -1; }
+.sg-intro__text p { margin: 0; font-size: var(--t-l); line-height: 1.4; color: var(--blu); }
+.sg-intro__text p + p { margin-top: 20px; }
+.sg-docs { padding: var(--space-half) 0 var(--space); }
+.sg-docs__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--col-gap); }
+.sg-doc { display: flex; flex-direction: column; background: var(--cielo); color: var(--blu-notte); text-decoration: none; }
+.sg-doc__text { display: flex; flex-direction: column; flex: 1; gap: 16px; min-height: 320px; padding: 40px 32px 32px; }
+.sg-doc__title { font-family: var(--beaufort); font-size: var(--t-2); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; }
+.sg-doc__about { max-width: 46ch; font-size: var(--t-m); line-height: 1.4; }
+.sg-doc__foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; margin-top: auto; padding-top: 16px; font-size: var(--t-s); }
+.sg-doc__open { text-transform: uppercase; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.sg-doc:focus-visible { outline: 3px solid var(--blu-notte); outline-offset: -6px; }
+@media (hover: hover) { .sg-doc:hover .sg-doc__open { text-decoration-thickness: 2px; } }
+.sg-report { padding: var(--space) 0; background: var(--blu-notte); color: var(--bianco); scroll-margin-top: var(--header-h); }
+.sg-report__head { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: 24px; align-items: end; margin-bottom: 40px; }
+.sg-report__head h2 { grid-column: 1 / span 7; margin: 0; font-family: var(--beaufort); font-weight: 400; font-size: var(--t-1); line-height: .92; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; color: var(--bianco); }
+.sg-report__head p { grid-column: 8 / -1; margin: 0; font-size: var(--t-l); line-height: 1.4; }
+.sg-report__list { border-top: 1px solid var(--cielo); }
+.sg-report .org__item { border-bottom-color: var(--cielo); }
+.sg-report .org__role { color: var(--cielo); }
+.sg-report .org__name { color: var(--bianco); }
+.sg-report__mail { display: inline-block; padding: 4px 0; color: inherit; font-size: var(--t-2); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; overflow-wrap: anywhere; }
+.sg-report__mail:hover { text-decoration-thickness: 2px; }
+.sg-report__sub { margin: 56px 0 16px; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: var(--t-3); line-height: 1.2; letter-spacing: -0.05em; text-transform: uppercase; color: var(--cielo); }
+.sg-report__what { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); margin: 0; padding: 0; list-style: none; }
+.sg-report__what li { padding: 24px 20px 40px; background: rgba(149, 224, 252, .12); font-size: var(--t-l); line-height: 1.3; }
+.sg-report__note { max-width: 602px; margin: 32px 0 0; font-size: var(--t-m); line-height: 1.45; }
+@media (max-width: 960px) { .sg-report__what { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 768px) {
+  .sg-intro { padding: 64px 0 24px; }
+  .sg-intro h2, .sg-intro__text, .sg-report__head h2, .sg-report__head p { grid-column: 1 / -1; }
+  .sg-intro__text p, .sg-report__head p { font-size: var(--t-l); }
+  .sg-docs { padding: 24px 0 64px; }
+  .sg-docs__grid, .sg-report__what { grid-template-columns: 1fr; }
+  .sg-doc__text { min-height: 0; padding: 28px 20px 24px; }
+  .sg-doc__title { font-size: var(--t-2); }
+  .sg-report { padding: 64px 0; }
+  .sg-report__what li { padding: 20px; font-size: var(--t-l); }
+}
+
+/* Staff tecnico in fondo alla rosa: stessa impaginazione dell'organigramma */
+.org--staff { padding-bottom: 0; }
+.org--staff .org__title { margin-bottom: 32px; }
+
+/* Articoli: in apertura la foto della notizia con il titolo, poi il testo in una colonna centrale */
+.page-hero--article::after { background: linear-gradient(180deg, rgba(31,33,36,.45), rgba(31,33,36,.2) 35%, rgba(31,33,36,.75)); }
+.page-hero--article h1 { max-width: calc(var(--col) * 8 + var(--col-gap) * 7); font-size: var(--t-articolo); line-height: .95; font-weight: 400; text-wrap: balance; }
+.article { padding: 64px 0 var(--space); }
+.article .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); }
+.article__col { grid-column: 4 / span 6; }
+.article__body p { max-width: none; margin: 0; font-size: var(--t-l); line-height: 1.35; color: var(--blu-notte); }
+.article__body p + p { margin-top: 24px; }
+.article__body a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+/* Sottotitoli degli articoli in TRV: occhiello sotto la foto e titoletti dei paragrafi (maiuscole/minuscole come scritti) */
+.article__body .article__lead, .article__body h2 { font-family: var(--beaufort); font-style: normal; font-synthesis: none; letter-spacing: var(--beaufort-tracking); color: var(--blu-notte); text-wrap: balance; }
+.article__body p.article__lead { margin: 0 0 32px; font-size: var(--t-3); line-height: 1.2; font-weight: 600; font-variation-settings: "wght" 600, "wdth" 112, "slnt" 0; }
+.article__body p.article__lead + p { margin-top: 0; }
+.article__body h2 { margin: 48px 0 16px; font-size: var(--t-l); line-height: 1.2; font-weight: 800; font-variation-settings: "wght" 800, "wdth" 116, "slnt" 0; text-transform: none; }
+.article__body h2 + p { margin-top: 0; }
+/* Titoli lunghi: un po' piu' piccoli e su una colonna piu' larga */
+.page-hero--lunga h1 { max-width: calc(var(--col) * 10 + var(--col-gap) * 9); font-size: max(26px, calc(var(--t-articolo) * .72)); line-height: 1.02; }
+/* foto di gruppo: apertura piu' alta e titolo in basso, cosi' i volti restano liberi */
+.page-hero--lunga { align-items: flex-end; min-height: max(420px, 46vw); max-height: 86svh; padding-bottom: 40px; }
+.page-hero--lunga::after { background: linear-gradient(180deg, rgba(31,33,36,.45), rgba(31,33,36,0) 26%, rgba(31,33,36,0) 52%, rgba(31,33,36,.85)); }
+/* sul telefono la foto si vede intera in larghezza e il titolo va sotto */
+@media (max-width: 768px) {
+  .page-hero--lunga { display: block; min-height: 0; max-height: none; padding: var(--header-h) 0 28px; background: var(--blu-notte); }
+  .page-hero--lunga > img { position: static; display: block; height: auto; aspect-ratio: 3 / 2; }
+  .page-hero--lunga::after { display: none; }
+  .page-hero--lunga .wrap { margin-top: 20px; }
+}
+@media (max-width: 1100px) { .article__col { grid-column: 3 / span 8; } }
+@media (max-width: 768px) {
+  .article { padding: 48px 0 56px; }
+  .article__col { grid-column: 1 / -1; }
+  .page-hero--article h1 { max-width: none; }
+  .article__body p { font-size: var(--t-l); line-height: 1.375; }
+  .article__body p + p { margin-top: 20px; }
+}
+
+/* Contatti: stessa impaginazione dell'organigramma */
+.org__name a { display: inline-block; padding: 3px 0; margin: -3px 0; color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.org__name a:hover { text-decoration-thickness: 2px; }
+
+/* Font TRV: assi per i titoli. Inclinazione e peso vengono dagli assi, mai simulati dal browser */
+.intro__stage, .marquee__item { font-style: normal; font-weight: 900; font-synthesis: none; font-variation-settings: var(--trv-intro); }
+.intro__word { letter-spacing: var(--beaufort-tracking); } /* stessa spaziatura della scritta che scorre, non il -7% del testo */
+.motto__text, .page-hero h1, .campaign__title, .st-intro h2, .st-era__year, .sg-intro h2, .sg-report__head h2, .next-match h2, .nm-team, .footer__mark { font-style: normal; font-weight: 900; font-synthesis: none; font-variation-settings: var(--trv-titolone); }
+.mobile-menu__link, .org__title, .sg-doc__title, .nm-crest--other, .st-facts dd { font-style: normal; font-weight: 700; font-synthesis: none; font-variation-settings: var(--trv-titolo); }
+
+/* Società: apertura su due colonne, quattro numeri in riquadri azzurri, poi la storia a righe con l'anno fermo a sinistra */
+.st-intro { padding: var(--space) 0 var(--space-half); }
+.st-intro .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: 24px; align-items: start; }
+.st-intro h2 { grid-column: 1 / span 6; margin: 0; font-size: var(--t-1); line-height: .98; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; text-wrap: balance; color: var(--blu-notte); font-family: var(--beaufort); }
+.st-intro p { max-width: none; margin: 0; font-size: var(--t-l); line-height: 1.4; color: var(--blu); }
+.st-facts { padding: 0 0 var(--space); }
+.st-facts__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); margin: 0; }
+.st-facts__grid > div { display: flex; flex-direction: column-reverse; justify-content: space-between; gap: 48px; min-height: 176px; padding: 24px; background: var(--cielo); color: var(--blu-notte); }
+.st-facts dd { margin: 0; font-family: var(--beaufort); font-size: var(--t-2); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; }
+.st-facts dt { font-size: var(--t-s); }
+.st-story h2 { margin: 0 0 32px; color: var(--blu-notte); font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: var(--t-3); line-height: 1.2; letter-spacing: -0.05em; text-transform: uppercase; }
+.st-list { margin: 0; padding: 0; list-style: none; }
+.st-era { border-top: 1px solid var(--blu); }
+.st-list:last-of-type .st-era:last-child { border-bottom: 1px solid var(--blu); }
+.st-era .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); padding-top: 40px; padding-bottom: 56px; }
+.st-era__year { grid-column: 1 / span 4; align-self: start; position: sticky; top: calc(var(--header-h) + 32px); max-width: none; margin: 0; font-family: var(--beaufort); font-size: var(--t-2); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; color: var(--blu-notte); }
+.st-era__text { grid-column: 6 / span 6; }
+.st-era h3 { margin: 0 0 16px; font-family: "NM Bastardo", "Bastardo Grotesk", var(--font); font-weight: 600; font-size: var(--t-3); line-height: 1.2; letter-spacing: -0.05em; text-transform: uppercase; color: var(--blu-notte); }
+.st-era__text p { max-width: 602px; margin: 0; font-size: var(--t-l); line-height: 1.45; color: var(--blu-notte); }
+.st-era blockquote { max-width: 602px; margin: 24px 0 0; padding: 24px; background: var(--cielo); color: var(--blu-notte); font-size: var(--t-m); line-height: 1.45; }
+.st-photo { display: block; width: 100%; height: max(260px, 40vw); max-height: 80svh; object-fit: cover; object-position: 50% 40%; }
+@media (max-width: 768px) {
+  .st-intro { padding: 64px 0 32px; }
+  .st-intro h2, .st-era__year, .st-era__text { grid-column: 1 / -1; }
+  .st-facts { padding-bottom: 64px; }
+  .st-facts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-facts__grid > div { gap: 32px; min-height: 128px; padding: 16px; }
+  .st-era .wrap { row-gap: 12px; padding-top: 28px; padding-bottom: 40px; }
+  .st-era__year { position: static; }
+  .st-era blockquote { padding: 20px; }
+}
+/* Numeri in evidenza: le parole lunghe (es. "Eccellenza") si adattano al riquadro */
+.st-facts__grid > div { container-type: inline-size; min-width: 0; }
+.st-facts dd { font-size: min(var(--t-2), 10.5cqi); }
+@media (max-width: 420px) { .st-facts__grid { grid-template-columns: 1fr; } .st-facts__grid > div { min-height: 0; gap: 12px; } }
+
+/* ===== Pagine sulla linea di "La storia": Femminile, Special, Settore giovanile (classi .st-*) ===== */
+.st-intro__text { grid-column: 8 / -1; }
+.st-intro__text p { grid-column: auto; }
+.st-intro__text p + p { margin-top: 20px; }
+.st-intro--wide h2 { grid-column: 1 / -1; font-size: min(var(--t-1), 6.2vw); text-wrap: nowrap; }
+.st-intro--wide h2 span { display: block; }
+.st-intro--wide .st-intro__text { grid-column: 7 / -1; margin-top: 16px; }
+.st-era h3.st-era__year { margin: 0; font-weight: 700; font-size: min(var(--t-2), 2.6vw); text-transform: uppercase; }
+.st-era[id] { scroll-margin-top: var(--header-h); }
+.st-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--col-gap); margin: 0; padding: 0; list-style: none; }
+.st-names li { padding: 0 0 16px; font-size: var(--t-l); line-height: 1.3; color: var(--blu-notte); }
+.st-teams { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--col-gap); margin: 24px 0 0; padding: 0; list-style: none; }
+.st-teams li { display: flex; flex-direction: column; justify-content: space-between; gap: 24px; min-width: 0; min-height: 112px; padding: 16px; background: var(--cielo); color: var(--blu-notte); }
+.st-teams b { font-family: var(--beaufort); font-size: var(--t-3); line-height: 1.05; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; overflow-wrap: anywhere; }
+.st-teams span { font-size: var(--t-s); }
+.st-gap { height: var(--space); }
+.st-cta { padding: var(--space) 0; background: var(--cielo); }
+.st-story + .st-cta { margin-top: var(--space); }
+.st-cta .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: 24px; align-items: end; }
+.st-cta h2 { grid-column: 1 / span 7; margin: 0; font-family: var(--beaufort); font-size: var(--t-1); line-height: .98; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; text-wrap: balance; color: var(--blu-notte); }
+.st-cta a.btn { grid-column: 8 / -1; justify-self: end; white-space: normal; color: var(--blu-notte); }
+
+/* Partner: Unisciti a noi */
+.pt-join { padding: var(--space) 0; background: var(--blu-notte); color: var(--bianco); }
+.pt-join .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); row-gap: 32px; align-items: start; }
+.pt-join h2 { grid-column: 1 / span 6; margin: 0; font-family: var(--beaufort); font-size: var(--t-1); line-height: .98; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; color: var(--bianco); }
+.pt-join__text { grid-column: 8 / -1; }
+.pt-join__text p { max-width: 602px; margin: 0; font-size: var(--t-l); line-height: 1.4; }
+.pt-join__btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; margin-top: 32px; padding: 0 32px; background: var(--cielo); color: var(--blu-notte); font-family: var(--beaufort); font-size: var(--t-m); text-transform: uppercase; text-decoration: none; transition: background-color .2s ease, transform .16s cubic-bezier(.23, 1, .32, 1); }
+.pt-join__btn:active { transform: scale(.97); }
+.pt-join__btn:focus-visible { outline: 3px solid var(--bianco); outline-offset: 3px; }
+@media (hover: hover) { .pt-join__btn:hover { background: var(--bianco); } }
+.pt-join h2, .pt-join__btn, .st-cta h2, .st-teams b, .cal-month__name, .cal-head h2, .gr-card__name, .cal-match__time { font-style: normal; font-weight: 900; font-synthesis: none; font-variation-settings: var(--trv-titolone); }
+.st-teams b, .gr-card__name, .cal-match__time, .pt-join__btn, .cal-month__name { font-weight: 700; font-variation-settings: var(--trv-titolo); }
+
+/* Calendario: mese fermo a sinistra, ogni partita su una riga con stemmi e orario al centro */
+.cal-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 8px 24px; padding-top: var(--space-half); padding-bottom: 32px; scroll-margin-top: var(--header-h); }
+.cal-head h2 { margin: 0; font-family: var(--beaufort); font-size: var(--t-1); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; color: var(--blu-notte); }
+.cal-head p { margin: 0; font-size: var(--t-m); color: var(--blu); }
+.cal-month { padding: 0; border-top: 1px solid var(--blu); }
+.cal-month[hidden], .cal-match[hidden] { display: none; }
+.cal-month .wrap { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--col-gap); padding-top: 24px; padding-bottom: 24px; }
+.cal-month__name { grid-column: 1 / span 3; align-self: start; position: sticky; top: calc(var(--header-h) + 24px); margin: 16px 0 0; font-family: var(--beaufort); font-size: min(var(--t-2), 2.4vw); line-height: 1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; color: var(--blu-notte); }
+.cal-list { grid-column: 4 / -1; display: grid; gap: var(--col-gap); margin: 0; padding: 0; list-style: none; }
+.cal-match { display: grid; grid-template-columns: 120px minmax(0, 1fr) 96px; align-items: center; gap: 16px; padding: 16px; color: var(--blu-notte); }
+.cal-match.is-next { background: var(--cielo); }
+.cal-match.is-new { animation: match-in .4s var(--ease-out) both; animation-delay: calc(var(--n, 0) * 30ms); }
+.cal-match p { margin: 0; }
+.cal-match__date b { display: block; font-size: var(--t-m); font-weight: 700; }
+.cal-match__date span { display: block; font-size: var(--t-s); color: var(--blu); }
+.cal-match__teams { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 16px; }
+.cal-team { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: var(--t-m); line-height: 1.2; }
+.cal-team--home { flex-direction: row-reverse; text-align: right; }
+.cal-team img { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.cal-team.is-us { font-weight: 700; }
+.cal-match__time { min-width: 72px; text-align: center; font-family: var(--beaufort); font-size: var(--t-l); color: var(--blu-notte); }
+.cal-match__where { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: var(--t-s); }
+.cal .btn-more, #calendario .btn-more { margin-top: 24px; }
+#calendario > .wrap:last-child { padding-bottom: var(--space); }
+
+/* Girone: una casella per squadra, stemmi con lo stesso ingombro */
+.gr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--col-gap); margin: 0; padding: 0 0 var(--space); list-style: none; }
+.gr-card { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 24px; min-width: 0; padding: 40px 16px 32px; background: #EAF7FE; color: var(--blu-notte); text-align: center; }
+.gr-card.is-us { background: var(--cielo); }
+.gr-card__crest { display: block; width: 168px; height: 168px; }
+.gr-card__crest img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.gr-card__name { font-family: var(--beaufort); font-size: var(--t-3); line-height: 1.1; letter-spacing: var(--beaufort-tracking); text-transform: uppercase; text-wrap: balance; }
+
+@media (max-width: 960px) {
+  .cal-month .wrap { row-gap: 12px; }
+  .cal-month__name, .cal-list { grid-column: 1 / -1; }
+  .cal-month__name { position: static; margin: 0; font-size: var(--t-2); }
+  .gr-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 768px) {
+  .st-intro__text, .st-intro--wide .st-intro__text, .st-cta h2, .st-cta a.btn, .pt-join h2, .pt-join__text { grid-column: 1 / -1; }
+  .st-intro--wide h2 { font-size: min(var(--t-1), 6.2vw); }
+  .st-intro--wide .st-intro__text { margin-top: 0; }
+  .st-era h3.st-era__year { font-size: var(--t-2); }
+  .st-cta a.btn { justify-self: start; }
+  .st-gap { height: 64px; }
+  .st-cta, .pt-join { padding: 64px 0; }
+  .st-story + .st-cta { margin-top: 64px; }
+  .cal-match { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "date where" "teams teams"; align-items: start; padding: 16px 12px; }
+  .cal-match__date { grid-area: date; }
+  .cal-match__where { grid-area: where; flex-direction: row; gap: 12px; align-items: center; }
+  .cal-match__teams { grid-area: teams; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "home time" "away time"; gap: 8px 12px; }
+  .cal-team--home { grid-area: home; flex-direction: row; text-align: left; }
+  .cal-team--away { grid-area: away; }
+  .cal-team img { width: 40px; height: 40px; }
+  .cal-match__time { grid-area: time; align-self: center; }
+  .gr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-bottom: 64px; }
+  .gr-card { gap: 16px; padding: 24px 8px 20px; }
+  .gr-card__crest { width: 104px; height: 104px; }
+  .gr-card__name { font-size: var(--t-m); }
+}
+@media (max-width: 420px) { .st-names, .st-teams { grid-template-columns: 1fr; } .st-teams li { min-height: 0; gap: 8px; } }
+/* Spaziatura dei titoli TRV: gli elementi dentro non devono ereditare il -7% del testo (regola "body *") */
+.st-intro--wide h2 span { letter-spacing: inherit; }
+.pt-join__btn, .cal-match__time { letter-spacing: 0; }
+.st-era h3.st-era__year { font-family: var(--beaufort); font-weight: 900; line-height: 1; letter-spacing: var(--beaufort-tracking); font-variation-settings: var(--trv-titolone); font-synthesis: none; }
+/* Riquadri squadre: con il font largo, il nome si adatta al riquadro */
+.st-teams li { container-type: inline-size; }
+.st-teams b { font-size: min(var(--t-3), 10.5cqi); }
+
+/* Schede giocatore dal Figma "RENDERER TREVIGLIESE" (storia MOTM). Due facce sovrapposte: davanti fondo #0076B6 con nome e
+   cognome #95E0FC al centro; sopra, colori invertiti, cognome in alto e foto scontornata. Al passaggio del mouse (o fuoco da
+   tastiera, o tocco) il chiaro sale dal basso con una sfumatura ampia; il cognome sale in cima passando in sfocatura da un
+   colore all'altro (le due copie fanno lo stesso percorso e si incrociano) e la foto si mette a fuoco da sotto.
+   Misure in cqi = percentuali della larghezza della scheda */
+.player { --p-morbida: cubic-bezier(.3,.6,.2,1); --p-sale: cubic-bezier(.22,1,.36,1); }
+.player__face { position: absolute; inset: 0; margin: 0; overflow: hidden; }
+.player__face::before { content: ""; position: absolute; left: 50%; top: calc(66cqi - 105.45cqi); width: 160.83cqi; height: 210.93cqi; transform: translateX(-50%); -webkit-mask: url(img/rosa/sfondo-scudo.svg) center / 100% 100% no-repeat; mask: url(img/rosa/sfondo-scudo.svg) center / 100% 100% no-repeat; pointer-events: none; }
+.player__face--front { background: #0076B6; color: #95E0FC; }
+.player__face--front::before { background: #95E0FC; }
+/* la faccia chiara e' mascherata da una sfumatura alta 4 schede: scorrendola, il colore passa dal basso senza bordi netti */
+.player__face--back { z-index: 1; background: #95E0FC; color: #0076B6; -webkit-mask: linear-gradient(to bottom, transparent 25%, #000 75%) 0 0 / 100% 400% no-repeat; mask: linear-gradient(to bottom, transparent 25%, #000 75%) 0 0 / 100% 400% no-repeat; }
+.player__face--back::before { background: #0076B6; }
+/* Femminile: foto non scontornate, a scheda intera, con il cognome bianco sopra (senza fascia ne' sfumature) */
+.player--foto .player__face--back { background: #070b0d; }
+.player--foto .player__face--back::before { display: none; }
+.player--foto .player__face--back .player__name { z-index: 2; color: var(--bianco); }
+.player--foto .player__photo { transform: scale(1.08); transform-origin: 50% 40%; }
+.fem-rosa { padding-top: var(--space); }
+.fem-rosa .roster-group { margin-bottom: 0; }
+.fem-rosa + .st-cta { margin-top: var(--space); }
+@media (max-width: 768px) { .fem-rosa { padding-top: 64px; } .fem-rosa + .st-cta { margin-top: 64px; } }
+/* nome e cognome: stessa misura per tutti, calcolata sul cognome piu' lungo ("Maccherini"; "Sebastiano" e' al limite) */
+.player__first, .player__name { position: absolute; left: 0; right: 0; top: calc(16cqi - .85em); font-family: var(--beaufort); font-size: 14.5cqi; font-weight: 900; font-style: normal; font-synthesis: none; font-variation-settings: "wght" 900, "wdth" 110, "slnt" 0; line-height: 1; letter-spacing: -0.04em; text-align: center; text-transform: uppercase; white-space: nowrap; }
+/* chiusa */
+.player__first { transform: translateY(44.33cqi); filter: blur(0); }
+.player__face--front .player__name { transform: translateY(58.83cqi); filter: blur(0); }
+.player__face--back .player__name { transform: translateY(58.83cqi); opacity: 0; filter: blur(2.2cqi); }
+.player__photo { transform: translateY(7cqi) scale(1.05); transform-origin: 50% 100%; opacity: 0; filter: blur(4cqi); }
+/* chiusura: senza ritardi e piu' rapida dell'apertura */
+.player__face--back { transition: -webkit-mask-position .55s var(--p-morbida), mask-position .55s var(--p-morbida); }
+.player__first { transition: transform .55s var(--p-sale), opacity .4s ease .12s, filter .4s ease .12s; }
+.player__face--front .player__name { transition: transform .55s var(--p-sale), opacity .4s ease .08s, filter .45s ease .08s; }
+.player__face--back .player__name { transition: transform .55s var(--p-sale), opacity .3s ease, filter .35s ease; }
+.player__photo { transition: transform .55s var(--p-sale), opacity .35s ease, filter .35s ease; }
+/* aperta: tastiera e tocco */
+.player:focus-visible .player__face--back, .player.is-open .player__face--back { -webkit-mask-position: 0 100%; mask-position: 0 100%; transition: -webkit-mask-position .85s var(--p-morbida), mask-position .85s var(--p-morbida); }
+.player:focus-visible .player__first, .player.is-open .player__first { transform: translateY(-14.5cqi); opacity: 0; filter: blur(2.2cqi); transition: transform .8s var(--p-sale), opacity .35s ease, filter .35s ease; }
+.player:focus-visible .player__face--front .player__name, .player.is-open .player__face--front .player__name { transform: none; opacity: 0; filter: blur(2.2cqi); transition: transform .8s var(--p-sale), opacity .45s ease, filter .45s ease; }
+.player:focus-visible .player__face--back .player__name, .player.is-open .player__face--back .player__name { transform: none; opacity: 1; filter: blur(0); transition: transform .8s var(--p-sale), opacity .4s ease, filter .65s ease .08s; }
+.player:focus-visible .player__photo, .player.is-open .player__photo { transform: none; opacity: 1; filter: blur(0); transition: transform .9s var(--p-sale) .12s, opacity .65s ease .12s, filter .75s ease .12s; }
+/* aperta: mouse (stesse regole) */
+@media (hover: hover) and (pointer: fine) {
+  .player:hover .player__face--back { -webkit-mask-position: 0 100%; mask-position: 0 100%; transition: -webkit-mask-position .85s var(--p-morbida), mask-position .85s var(--p-morbida); }
+  .player:hover .player__first { transform: translateY(-14.5cqi); opacity: 0; filter: blur(2.2cqi); transition: transform .8s var(--p-sale), opacity .35s ease, filter .35s ease; }
+  .player:hover .player__face--front .player__name { transform: none; opacity: 0; filter: blur(2.2cqi); transition: transform .8s var(--p-sale), opacity .45s ease, filter .45s ease; }
+  .player:hover .player__face--back .player__name { transform: none; opacity: 1; filter: blur(0); transition: transform .8s var(--p-sale), opacity .4s ease, filter .65s ease .08s; }
+  .player:hover .player__photo { transform: none; opacity: 1; filter: blur(0); transition: transform .9s var(--p-sale) .12s, opacity .65s ease .12s, filter .75s ease .12s; }
+}
+@media not all and (hover: hover) and (pointer: fine) { .player { cursor: pointer; -webkit-tap-highlight-color: transparent; } }
+/* riduci movimento: solo dissolvenza tra le due facce, senza spostamenti ne' sfocature */
+@media (prefers-reduced-motion: reduce) {
+  .player .player__face.player__face--back { -webkit-mask: none; mask: none; opacity: 0; transition: opacity .2s ease; }
+  .player .player__face.player__face--back .player__name, .player .player__face.player__face--back .player__photo { transform: none; opacity: 1; filter: none; transition: none; }
+  .player .player__face.player__face--front .player__first { transform: translateY(44.33cqi); opacity: 1; filter: none; transition: none; }
+  .player .player__face.player__face--front .player__name { transform: translateY(58.83cqi); opacity: 1; filter: none; transition: none; }
+  .player:focus-visible .player__face.player__face--back, .player.is-open .player__face.player__face--back { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) and (hover: hover) and (pointer: fine) {
+  .player:hover .player__face.player__face--back { opacity: 1; }
+}
+
+/* Articoli: immagini nel testo */
+.article__body figure { margin: 32px 0; }
+.article__body figure img { display: block; width: 100%; height: auto; }
+.article__body figure.article__logo img { width: min(260px, 70%); margin: 0 auto; }
+/* Home: quattro approfondimenti, con Next Gen in prima posizione */
+@media (min-width: 769px) {
+  .news-strip .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .news-strip .news-card h3 { font-size: var(--t-3); }
+}
+@media (min-width: 1101px) { .news-strip .news-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
