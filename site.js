@@ -589,3 +589,28 @@ document.querySelectorAll('[data-jump]').forEach((a) => a.addEventListener('clic
     schede.forEach((s) => s.classList.toggle('is-open', s === toccata && !s.classList.contains('is-open')));
   });
 })();
+
+// Galleria: foto ingrandita a tutto schermo, con frecce, Esc e tocco fuori per chiudere
+(() => {
+  const voci = [...document.querySelectorAll('[data-lightbox]')];
+  if (!voci.length) return;
+  const d = document.createElement('dialog');
+  d.className = 'lightbox';
+  d.setAttribute('aria-label', 'Foto ingrandita');
+  d.innerHTML = '<img class="lightbox__img" alt=""><button class="lightbox__btn lightbox__close" type="button" aria-label="Chiudi">&#x2715;</button><button class="lightbox__btn lightbox__prev" type="button" aria-label="Foto precedente">&#x2039;</button><button class="lightbox__btn lightbox__next" type="button" aria-label="Foto successiva">&#x203A;</button><p class="lightbox__count" aria-live="polite"></p>';
+  document.body.appendChild(d);
+  const img = d.querySelector('.lightbox__img'), conta = d.querySelector('.lightbox__count');
+  let i = 0;
+  const mostra = (n) => {
+    i = (n + voci.length) % voci.length;
+    img.src = voci[i].href;
+    img.alt = voci[i].querySelector('img')?.alt || '';
+    conta.textContent = (i + 1) + ' / ' + voci.length;
+  };
+  voci.forEach((a, n) => a.addEventListener('click', (e) => { e.preventDefault(); mostra(n); d.showModal(); }));
+  d.querySelector('.lightbox__close').addEventListener('click', () => d.close());
+  d.querySelector('.lightbox__prev').addEventListener('click', () => mostra(i - 1));
+  d.querySelector('.lightbox__next').addEventListener('click', () => mostra(i + 1));
+  d.addEventListener('click', (e) => { if (e.target === d) d.close(); });
+  d.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') mostra(i - 1); if (e.key === 'ArrowRight') mostra(i + 1); });
+})();

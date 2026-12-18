@@ -1155,9 +1155,30 @@ html.intro-on body { touch-action: none; }
 .article__body figure { margin: 32px 0; }
 .article__body figure img { display: block; width: 100%; height: auto; }
 .article__body figure.article__logo img { width: min(260px, 70%); margin: 0 auto; }
-/* Home: quattro approfondimenti, con Next Gen in prima posizione */
-@media (min-width: 769px) {
-  .news-strip .news-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .news-strip .news-card h3 { font-size: var(--t-3); }
-}
-@media (min-width: 1101px) { .news-strip .news-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* Settore giovanile: foto intere (16:9, volti mai tagliati) e galleria con ingrandimento */
+.st-photo--intera { height: auto; max-height: none; aspect-ratio: 16 / 9; }
+.gallery { padding-bottom: 0; }
+.gallery__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--col-gap); margin: 0; padding: 0; list-style: none; }
+.gallery__item { display: block; position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--cielo); cursor: zoom-in; }
+.gallery__item img { display: block; width: 100%; height: 100%; object-fit: cover; transition: transform .4s ease; }
+@media (hover: hover) and (pointer: fine) { .gallery__item:hover img { transform: scale(1.05); } }
+@media (prefers-reduced-motion: reduce) { .gallery__item img { transition: none; } }
+@media (max-width: 768px) { .gallery__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.gallery + .st-cta { margin-top: var(--space); }
+@media (max-width: 768px) { .gallery + .st-cta { margin-top: 64px; } }
+.lightbox { border: 0; padding: 0; width: 100vw; max-width: 100vw; height: 100dvh; max-height: 100dvh; background: rgba(10, 24, 36, .94); color: var(--bianco); }
+.lightbox::backdrop { background: rgba(10, 24, 36, .94); }
+.lightbox[open] { display: grid; place-items: center; }
+.lightbox__img { max-width: min(94vw, 1500px); max-height: 88dvh; width: auto; height: auto; display: block; }
+.lightbox__btn { position: absolute; display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; background: transparent; color: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+.lightbox__btn:hover { background: rgba(255,255,255,.14); }
+.lightbox__btn:focus-visible { outline: 2px solid var(--bianco); outline-offset: 3px; }
+.lightbox__close { top: 16px; right: 16px; }
+.lightbox__prev { left: 16px; top: 50%; transform: translateY(-50%); }
+.lightbox__next { right: 16px; top: 50%; transform: translateY(-50%); }
+.lightbox__count { position: absolute; bottom: 14px; left: 0; right: 0; text-align: center; font-size: var(--t-s); }
+@media (max-width: 768px) { .lightbox__prev, .lightbox__next { top: auto; bottom: 14px; transform: none; } .lightbox__prev { left: 16px; } .lightbox__next { right: 16px; } }
+
+/* BCC Carate e Treviglio ed Elettromeccanica CDC sono loghi molto larghi e bassi: qui hanno piu' spazio, per non sembrare piccoli */
+.partners-rail__logo:has(img[src*="07-bcc"]), .partners-rail__logo:has(img[src*="08-elettromeccanica"]) { max-width: 12.5rem; }
+.logo-slot:has(img[src*="07-bcc"]), .logo-slot:has(img[src*="08-elettromeccanica"]) { --logo-pad: 9% 4%; }
