@@ -1180,5 +1180,13 @@ html.intro-on body { touch-action: none; }
 @media (max-width: 768px) { .lightbox__prev, .lightbox__next { top: auto; bottom: 14px; transform: none; } .lightbox__prev { left: 16px; } .lightbox__next { right: 16px; } }
 
 /* BCC Carate e Treviglio ed Elettromeccanica CDC sono loghi molto larghi e bassi: qui hanno piu' spazio, per non sembrare piccoli */
-.partners-rail__logo:has(img[src*="07-bcc"]), .partners-rail__logo:has(img[src*="08-elettromeccanica"]) { max-width: 12.5rem; }
-.logo-slot:has(img[src*="07-bcc"]), .logo-slot:has(img[src*="08-elettromeccanica"]) { --logo-pad: 9% 4%; }
+.partners-rail__logo:has(img[src*="07-bcc"]), .partners-rail__logo:has(img[src*="08-elettromeccanica"]) { max-width: 15.5rem; }
+.logo-slot:has(img[src*="07-bcc"]), .logo-slot:has(img[src*="08-elettromeccanica"]) { --logo-pad: 4% 2.5%; }
+
+/* CISA: logo quasi quadrato, piu' piccolo degli altri */
+.partners-rail__logo:has(img[src*="86-cisa"]) { max-width: 6rem; }
+.partners-rail__logo img[src*="86-cisa"] { height: 3rem; }
+.logo-slot:has(img[src*="86-cisa"]) { --logo-pad: 20% 26%; }
+
+/* Articoli: sottotitoli e domande in blu scuro, testo in azzurro */
+.article__body p { color: var(--blu); }
