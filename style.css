@@ -1190,3 +1190,8 @@ html.intro-on body { touch-action: none; }
 
 /* Articoli: sottotitoli e domande in blu scuro, testo in azzurro */
 .article__body p { color: var(--blu); }
+
+/* Articoli: foto intere nel testo e galleria in fondo */
+.article__foto { margin: 40px 0; }
+.article__foto img { display: block; width: 100%; height: auto; }
+.gallery--articolo { padding-top: 0; padding-bottom: var(--space); }
