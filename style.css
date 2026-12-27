@@ -1194,6 +1194,11 @@ html.intro-on body { touch-action: none; }
 /* Documento da scaricare dentro un articolo (Gazzetta del CST): il riquadro del safeguarding, senza la sottolineatura dei link dell'articolo */
 .article__body a.sg-doc { margin-top: 32px; color: var(--blu-notte); text-decoration: none; }
 .article__body .sg-doc__text { min-height: 0; gap: 12px; padding: 32px; }
+.article__body .sg-doc__foot { align-items: center; padding-top: 24px; }
+.article__body .sg-doc__open { display: inline-flex; align-items: center; gap: 12px; padding: 16px 28px; background: var(--blu-notte); color: var(--bianco); font-size: var(--t-m); font-weight: 700; text-decoration: none; transition: background-color .2s ease; }
+.article__body .sg-doc__open svg { width: 18px; height: 18px; flex: none; }
+@media (hover: hover) { .article__body a.sg-doc:hover .sg-doc__open { background: var(--nero); } }
+@media (max-width: 420px) { .article__body .sg-doc__open { width: 100%; justify-content: center; } }
 
 /* Articoli: sottotitoli e domande in blu scuro, testo in azzurro */
 .article__body p { color: var(--blu); }
