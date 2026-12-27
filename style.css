@@ -1183,6 +1183,9 @@ html.intro-on body { touch-action: none; }
 .partners-rail__logo:has(img[src*="07-bcc"]), .partners-rail__logo:has(img[src*="08-elettromeccanica"]) { max-width: 15.5rem; }
 .logo-slot:has(img[src*="07-bcc"]), .logo-slot:has(img[src*="08-elettromeccanica"]) { --logo-pad: 4% 2.5%; }
 
+/* Colorificio Antony, main sponsor: nella striscia piu' grande degli altri (richiesta del club del 27/12) */
+.partners-rail__logo:has(img[src*="02-colorificio-antony"]) { max-width: 12.5rem; }
+
 /* CISA: logo quasi quadrato, piu' piccolo degli altri */
 .partners-rail__logo:has(img[src*="86-cisa"]) { max-width: 6rem; }
 .partners-rail__logo img[src*="86-cisa"] { height: 3rem; }
