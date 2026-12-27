@@ -1191,6 +1191,10 @@ html.intro-on body { touch-action: none; }
 .partners-rail__logo img[src*="86-cisa"] { height: 3rem; }
 .logo-slot:has(img[src*="86-cisa"]) { --logo-pad: 20% 26%; }
 
+/* Documento da scaricare dentro un articolo (Gazzetta del CST): il riquadro del safeguarding, senza la sottolineatura dei link dell'articolo */
+.article__body a.sg-doc { margin-top: 32px; color: var(--blu-notte); text-decoration: none; }
+.article__body .sg-doc__text { min-height: 0; gap: 12px; padding: 32px; }
+
 /* Articoli: sottotitoli e domande in blu scuro, testo in azzurro */
 .article__body p { color: var(--blu); }
 
